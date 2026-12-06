@@ -4,6 +4,8 @@
 
 ![워크숍룸 전체 화면](docs/overview.png)
 
+![1번 이해하기, 2번 관찰하기 방](docs/rooms-1-2.png)
+
 ## 실행
 
 `index.html`과 `room*.json`, `room*.jpg`를 같은 폴더에 두고 웹 서버로 엽니다. 파일을 더블클릭해서 열면 모델을 불러오지 못합니다.
