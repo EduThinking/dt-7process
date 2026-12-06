@@ -1,6 +1,6 @@
 # 1번 방(이해하기) 실사화: 블렌더에서 모델링 → 조명 굽기 → GLB 내보내기
 # 좌표는 three.js 기준(x, y위, z앞)으로 적고 T()에서 블렌더 좌표(x, -z, y)로 바꾼다.
-import bpy, bmesh, math, random, sys, os
+import bpy, bmesh, math, random, sys
 import numpy as np
 from mathutils import Vector, Matrix
 import addon_utils
@@ -358,56 +358,64 @@ def arc(r1, r2, a0, a1, y, mat, n=24):
         if f.normal.z < 0: f.normal_flip()
     emit_obj(bm, mat, I)
 
-def rp():   # 입구 광장: 좌표는 광장 중심 기준, 바닥은 y=0.06
+TEAMS = ((7.2, -1.2, BLUE), (6.6, 3.4, YELLOW), (3.0, 7.0, PINK), (-2.6, 7.2, MINT), (-6.4, 4.0, PURPLE), (4.2, -3.8, 0xF58FB5))
+def rp():   # 입구 광장: 좌표는 광장 중심 기준, 바닥은 y=0.06. 입구 문은 왼쪽(-x)에 있다.
     ground(); stone = tile(0xF2EBDD, 0xEAE1CF, 0xD3C8B3, .8); stone2 = tile(0xFBF6EC, 0xF4EEE1, 0xDDD3C0, .5)
-    cyl(8.3, 8.3, .08, plain(0xE1D4BC, .8), 0, .075, 0, seg=96, bevel=.02); cyl(7.9, 7.9, .02, stone, 0, .125, 0, seg=96, bevel=0); cyl(5.5, 5.5, .012, stone2, 0, .14, 0, seg=96, bevel=0)
+    cyl(10.5, 10.5, .08, plain(0xE1D4BC, .8), 0, .075, 0, seg=128, bevel=.02); cyl(10.1, 10.1, .02, stone, 0, .125, 0, seg=128, bevel=0); cyl(7.0, 7.0, .012, stone2, 0, .14, 0, seg=96, bevel=0)
     STEPC = (BLUE, YELLOW, MINT, PINK, BLUE, YELLOW, PURPLE)
-    for i, c in enumerate(STEPC): arc(5.55, 6.05, i * 2 * P / 7 + .03, (i + 1) * 2 * P / 7 - .03, .15, plain(c, .7))
+    for i, c in enumerate(STEPC): arc(7.05, 7.6, i * 2 * P / 7 + .03, (i + 1) * 2 * P / 7 - .03, .15, plain(c, .7), 32)
     cyl(2.0, 2.1, .5, plain(0xF4F1EA, .6), 0, .31, 0, seg=64, bevel=.04); cyl(1.8, 1.8, .06, plain(0x8FCBEA, .2), 0, .56, 0, seg=64, bevel=0)
     cyl(.32, .45, 1.2, plain(0xF4F1EA, .6), 0, 1.1, 0, bevel=.02); cyl(.95, .5, .25, plain(0xF4F1EA, .6), 0, 1.75, 0, seg=48, bevel=.02); cyl(.85, .85, .05, plain(0x8FCBEA, .2), 0, 1.88, 0, seg=48, bevel=0); ball(.26, plain(YELLOW, .4), 0, 2.12, 0)
     for i, c in enumerate(STEPC):
-        a = P - i * 2 * P / 7 - .45; cyl(.52, .58, .3, plain(c, .6), math.sin(a) * 3.2, .21, math.cos(a) * 3.2, seg=40, bevel=.03)
-    for sx in (-2.7, 2.7):
-        cyl(.24, .24, 4.4, plain(0xFBFAF7, .5), sx, 2.26, 7.3, seg=32, bevel=.02); cyl(.34, .34, .2, plain(0xE1D4BC, .7), sx, .16, 7.3, seg=32, bevel=.03)
-        for k, c in enumerate(((PINK, YELLOW, 0xBFE1F5), (YELLOW, BLUE, PINK))[sx > 0]):
-            ball(.34, plain(c, .25), sx + (k - 1) * .42, 5.3 + (k % 2) * .5, 7.3, sc=(1, 1, 1.15)); rod((sx + (k - 1) * .42, 5.0 + (k % 2) * .5, 7.3), (sx, 4.5, 7.3), .008, plain(INK))
-    box(6.2, 1.2, .32, paint(BLUE), 0, 4.3, 7.3, bevel=.02); box(6.4, .14, .4, plain(YELLOW, .5), 0, 3.65, 7.3, bevel=.02); box(6.4, .14, .4, plain(YELLOW, .5), 0, 4.95, 7.3, bevel=.02)
-    box(2.4, .02, 3.4, fabric(0x7087EC), 0, .16, 5.5, bevel=.006)
-    for sx in (-1.14, 1.14): box(.12, .022, 3.4, fabric(0xFFD164), sx, .163, 5.5, bevel=0)
-    box(7.4, .3, 2.6, wood(OAK), 0, .29, -5.8, bevel=.02); box(7.4, .12, .5, wood(OAK), 0, .2, -4.35, bevel=.015); box(6.8, 3.4, .3, paint(BLUE), 0, 2.08, -7.0, bevel=.02); box(7.0, .2, .36, plain(YELLOW, .5), 0, 3.88, -7.0, bevel=.02)
-    box(6.4, 2.8, .016, plain(0xFFFFFF, .6), 0, 2.0, -6.858, bevel=0)
-    rod((-2.2, .44, -5.2), (-2.2, 1.4, -5.2), .04, metal); box(.55, .06, .4, wood(WALNUT), -2.2, 1.45, -5.2, rx=.25, bevel=.01); cyl(.2, .24, .04, metal, -2.2, .46, -5.2, bevel=.008)
-    for x, z, c in ((5.0, -1.6, BLUE), (4.7, 3.0, YELLOW), (-4.7, 3.2, PINK), (-5.2, -1.3, MINT)):
+        a = P - i * 2 * P / 7 - .45; cyl(.58, .64, .3, plain(c, .6), math.sin(a) * 4.0, .21, math.cos(a) * 4.0, seg=40, bevel=.03)
+    # 입구 문(왼쪽)과 카펫
+    for sz in (-2.7, 2.7):
+        cyl(.24, .24, 4.4, plain(0xFBFAF7, .5), -9.5, 2.26, sz, seg=32, bevel=.02); cyl(.34, .34, .2, plain(0xE1D4BC, .7), -9.5, .16, sz, seg=32, bevel=.03)
+        for k, c in enumerate(((PINK, YELLOW, 0xBFE1F5), (YELLOW, BLUE, PINK))[sz > 0]):
+            ball(.34, plain(c, .25), -9.5, 5.3 + (k % 2) * .5, sz + (k - 1) * .42, sc=(1.15, 1, 1)); rod((-9.5, 5.0 + (k % 2) * .5, sz + (k - 1) * .42), (-9.5, 4.5, sz), .008, plain(INK))
+    box(.32, 1.2, 6.2, paint(BLUE), -9.5, 4.3, 0, bevel=.02); box(.4, .14, 6.4, plain(YELLOW, .5), -9.5, 3.65, 0, bevel=.02); box(.4, .14, 6.4, plain(YELLOW, .5), -9.5, 4.95, 0, bevel=.02)
+    box(5.4, .02, 2.4, fabric(0x7087EC), -7.6, .16, 0, bevel=.006)
+    for sz in (-1.14, 1.14): box(5.4, .022, .12, fabric(0xFFD164), -7.6, .163, sz, bevel=0)
+    # 주제 선정 무대
+    box(9.4, .3, 2.8, wood(OAK), 0, .29, -7.6, bevel=.02); box(9.4, .12, .5, wood(OAK), 0, .2, -6.05, bevel=.015); box(8.6, 3.6, .3, paint(BLUE), 0, 2.18, -9.0, bevel=.02); box(8.8, .2, .36, plain(YELLOW, .5), 0, 4.08, -9.0, bevel=.02)
+    box(6.4, 2.8, .016, plain(0xFFFFFF, .6), 0, 2.0, -8.842, bevel=0)
+    rod((-3.4, .44, -7.0), (-3.4, 1.4, -7.0), .04, metal); box(.55, .06, .4, wood(WALNUT), -3.4, 1.45, -7.0, rx=.25, bevel=.01); cyl(.2, .24, .04, metal, -3.4, .46, -7.0, bevel=.008)
+    for k in range(6): stool(-2.5 + k * 1.0, -4.9 + (k % 2) * .5, (BLUE, YELLOW, MINT, PINK, PURPLE, 0xF58FB5)[k], 1.3, .12)
+    # 팀 구성: 깃발 테이블
+    for x, z, c in TEAMS:
         cyl(.7, .7, .035, plain(0xFBFAF7, .35), x, 1.11, z, seg=48, bevel=.006); cyl(.05, .05, 1.0, metal, x, .62, z, bevel=0); cyl(.1, .38, .04, metal, x, .17, z, seg=40, bevel=.006)
         rod((x, 1.12, z), (x, 3.06, z), .03, metal); box(.9, .56, .03, fabric(c), x + .48, 2.7, z, bevel=.004)
         for k in range(3): box(.18, .012, .13, plain(0xFFFFFF, .7), x - .28 + k * .24, 1.135, z + .15, ry=random.uniform(-.3, .3), bevel=0)
         box(.3, .012, .4, plain((0xFFD164, 0xF7A8B8, 0xBFE1F5, 0xB8E3C2)[int(abs(x * 3)) % 4], .7), x + .1, 1.135, z - .25, ry=.4, bevel=0); mug(x - .35, 1.13, z - .2, 0xFFFFFF)
-    box(2.6, 1.0, .9, plain(0xFBFAF7, .5), -5.3, .62, -4.6, bevel=.02); box(2.8, .08, 1.1, wood(OAK), -5.3, 1.16, -4.6, bevel=.012); box(2.6, .3, .04, plain(YELLOW, .6), -5.3, .81, -4.13, bevel=.006)
-    for x in (-6.5, -4.1): rod((x, .12, -5.3), (x, 3.2, -5.3), .04, metal); rod((x, .12, -3.9), (x, 2.9, -3.9), .04, metal)
-    box(3.2, .08, 2.2, fabric(0xFFCF5C), -5.3, 3.1, -4.6, rx=.14, bevel=.01)
-    for k in range(3): box(.5, .085, 2.22, fabric(0xFFFFFF), -6.3 + k, 3.103, -4.6, rx=.14, bevel=0)
-    for k in range(5): box(.2, .012, .14, plain((0xFFFFFF, PINK, 0xBFE1F5, 0xFFFFFF, YELLOW)[k], .7), -6.2 + k * .42, 1.21, -4.4, ry=random.uniform(-.2, .2), bevel=0)
-    box(3.3, 2.0, .14, alu, 5.3, 1.9, -4.7, bevel=.012)
-    for x in (4.0, 6.6): rod((x, .12, -4.7), (x, 1.0, -4.7), .05, metal); box(.5, .05, .5, metal, x, .145, -4.7, bevel=.01)
-    posts = [f * P for f in (.2, .38, .62, .8, 1.2, 1.38, 1.62, 1.8)]; FL = (BLUE, YELLOW, PINK, MINT, PURPLE)
+    # 안내 데스크, 안내도
+    dx, dz = -6.6, -4.4
+    box(2.6, 1.0, .9, plain(0xFBFAF7, .5), dx, .62, dz, bevel=.02); box(2.8, .08, 1.1, wood(OAK), dx, 1.16, dz, bevel=.012); box(2.6, .3, .04, plain(YELLOW, .6), dx, .81, dz + .47, bevel=.006)
+    for x in (dx - 1.2, dx + 1.2): rod((x, .12, dz - .7), (x, 3.2, dz - .7), .04, metal); rod((x, .12, dz + .7), (x, 2.9, dz + .7), .04, metal)
+    box(3.2, .08, 2.2, fabric(0xFFCF5C), dx, 3.1, dz, rx=.14, bevel=.01)
+    for k in range(3): box(.5, .085, 2.22, fabric(0xFFFFFF), dx - 1.0 + k, 3.103, dz, rx=.14, bevel=0)
+    for k in range(5): box(.2, .012, .14, plain((0xFFFFFF, PINK, 0xBFE1F5, 0xFFFFFF, YELLOW)[k], .7), dx - .9 + k * .42, 1.21, dz + .2, ry=random.uniform(-.2, .2), bevel=0)
+    box(3.3, 2.0, .14, alu, 6.6, 1.9, -5.7, bevel=.012)
+    for x in (5.3, 7.9): rod((x, .12, -5.7), (x, 1.0, -5.7), .05, metal); box(.5, .05, .5, metal, x, .145, -5.7, bevel=.01)
+    # 둘레: 가로등, 깃발 줄, 화단, 벤치
+    posts = [f * P for f in (.1, .3, .5, .7, .9, 1.1, 1.3, 1.42, 1.58, 1.7, 1.9)]; FL = (BLUE, YELLOW, PINK, MINT, PURPLE); n = len(posts)
     for i, a in enumerate(posts):
-        x, z = math.sin(a) * 7.5, math.cos(a) * 7.5; rod((x, .12, z), (x, 3.35, z), .06, metal, r2=.045); cyl(.12, .16, .1, metal, x, .17, z, bevel=.01); ball(.26, emit(0xFFF1C2, 2.0), x, 3.51, z)
-        if i in (3, 7): continue
-        b = posts[(i + 1) % 8]; x2, z2 = math.sin(b) * 7.5, math.cos(b) * 7.5
+        x, z = math.sin(a) * 9.7, math.cos(a) * 9.7; rod((x, .12, z), (x, 3.35, z), .06, metal, r2=.045); cyl(.12, .16, .1, metal, x, .17, z, bevel=.01); ball(.26, emit(0xFFF1C2, 2.0), x, 3.51, z)
+        if i in (4, 7, n - 1): continue                              # 무대 뒤, 입구 문 위, 아래쪽 출구에는 깃발 줄을 걸지 않는다
+        b = posts[(i + 1) % n]; x2, z2 = math.sin(b) * 9.7, math.cos(b) * 9.7
         for k in range(1, 9):
             t = k / 9; bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=3, radius1=.001, radius2=.17, depth=.34)
             emit_obj(bm, fabric(FL[(i + k) % 5]), Matrix.Translation(T(x + (x2 - x) * t, 3.16 - math.sin(P * t) * .45, z + (z2 - z) * t)) @ Matrix.Scale(.25, 4, (z2 - z, x2 - x, 0)))
-    for i, f in enumerate((.29, .5, .71, 1.29, 1.5, 1.71, .9, 1.1)):
-        a = f * P; x, z = math.sin(a) * 7.3, math.cos(a) * 7.3; cyl(.55, .45, .5, plain(0xEDE6D8, .7), x, .37, z, seg=40, bevel=.03); cyl(.5, .5, .02, plain(0x4A3A2C, .95), x, .61, z, bevel=0)
+    for i, f in enumerate((.2, .4, .6, .8, 1.2, 1.36, 1.64, 1.8)):
+        a = f * P; x, z = math.sin(a) * 9.4, math.cos(a) * 9.4; cyl(.55, .45, .5, plain(0xEDE6D8, .7), x, .37, z, seg=40, bevel=.03); cyl(.5, .5, .02, plain(0x4A3A2C, .95), x, .61, z, bevel=0)
         for k in range(26):
             aa = random.uniform(0, 2 * P); r = random.uniform(0, .42); ball(.16, plain(random.choice((0x4F9A68, 0x63AD7A, 0x7CC08F)), .5), x + math.cos(aa) * r, .68 + random.uniform(0, .32), z + math.sin(aa) * r, sc=(1, .55, .12), rot=Matrix.Rotation(aa, 4, 'Z') @ Matrix.Rotation(random.uniform(-.8, .3), 4, 'Y'))
         for k in range(6):
             aa = k * 1.05 + i; ball(.08, plain((PINK, YELLOW, 0xFFFFFF)[(i + k) % 3], .5), x + math.cos(aa) * .3, 1.02 + (k % 2) * .08, z + math.sin(aa) * .3)
-    for sx in (-3.4, 3.4):
-        g = G(sx, .12, 6.0, math.atan2(-sx, -6.0))
-        for k in range(4): box(1.9, .04, .12, wood(OAK), 0, .5, -.2 + k * .14, g, bevel=.01)
-        for k in range(3): box(1.9, .1, .03, wood(OAK), 0, .68 + k * .14, -.3, g, rx=.12, bevel=.008)
-        for ex in (-.8, .8): box(.06, .5, .5, metal, ex, .25, 0, g, bevel=.01); box(.06, .5, .05, metal, ex, .74, -.3, g, rx=.12, bevel=.008)
+    for sx in (-1.6, 1.6):
+        g = G(sx, .12, 9.0, P)
+        for k in range(4): box(1.9, .09, .13, wood(OAK), 0, .5, -.2 + k * .14, g, bevel=.03)
+        for k in range(3): box(1.9, .12, .06, wood(OAK), 0, .68 + k * .15, -.3, g, rx=.12, bevel=.025)
+        for ex in (-.8, .8): box(.08, .5, .5, metal, ex, .25, 0, g, bevel=.02); box(.08, .5, .06, metal, ex, .74, -.3, g, rx=.12, bevel=.01)
 
 ROOMS = {'2': r2, '3': r3, '4': r4, '5': r5, '6': r6, '7': r7, 'p': rp}
 
